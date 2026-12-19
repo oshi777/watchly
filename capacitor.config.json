@@ -1,0 +1,9 @@
+{
+  "appId": "com.watchly.app",
+  "appName": "Watchly",
+  "webDir": "nextjs/out",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

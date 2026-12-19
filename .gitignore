@@ -15,3 +15,10 @@ node_modules/
 # Misc
 .DS_Store
 *.pem
+
+# Capacitor
+android/app/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+nextjs/out/
