@@ -8,6 +8,7 @@ export default function LeaderboardPage() {
     const [items, setItems] = useState<WatchlistItem[]>([]);
     const [rankings, setRankings] = useState<string[]>([]);
     const [mounted, setMounted] = useState(false);
+    const [leaderboardFilter, setLeaderboardFilter] = useState('watched');
     const { user, isAuthenticated } = useAuth();
 
     useEffect(() => {
@@ -16,6 +17,8 @@ export default function LeaderboardPage() {
             if (saved) setItems(JSON.parse(saved));
             const savedRankings = localStorage.getItem('rankings');
             if (savedRankings) setRankings(JSON.parse(savedRankings));
+            const savedFilter = localStorage.getItem('leaderboardFilter') || 'watched';
+            setLeaderboardFilter(savedFilter);
         } catch (e) {
             // ignore
         }
@@ -61,7 +64,14 @@ export default function LeaderboardPage() {
         .map(id => items.find(i => i.id === id))
         .filter((i): i is WatchlistItem => i !== undefined);
 
-    const unrankedItems = items.filter(i => !rankings.includes(i.id));
+    const unrankedItems = items.filter(i => {
+        if (rankings.includes(i.id)) return false;
+        // Apply filter based on setting
+        if (leaderboardFilter === 'watched') {
+            return i.status === 'watched';
+        }
+        return true; // 'all' mode shows everything
+    });
 
     return (
         <div className="container">

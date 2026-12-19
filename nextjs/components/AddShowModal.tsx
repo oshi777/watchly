@@ -10,6 +10,32 @@ interface AddShowModalProps {
     onEdit?: (id: string, updates: Omit<WatchlistItem, 'id' | 'section'>) => void;
 }
 
+const modalStyles = `
+    .form-field { margin-bottom: 18px; }
+    .field-label {
+        display: block;
+        color: var(--light);
+        font-size: 0.72rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .form-field input:not([type="checkbox"]):not([type="radio"]),
+    .form-field select {
+        width: 100%;
+        padding: 10px 12px;
+        background: rgba(195,199,206,0.05);
+        border: 1px solid rgba(195,199,206,0.1);
+        borderRadius: 8px;
+        color: var(--light);
+        fontSize: 0.95rem;
+    }
+    .form-field .date-input-group input {
+        width: 100%;
+    }
+`;
+
 export default function AddShowModal({ onClose, onAdd, editItem, onEdit }: AddShowModalProps) {
     const [title, setTitle] = useState('');
     const [status, setStatus] = useState<WatchStatus>('pending');
@@ -157,20 +183,24 @@ export default function AddShowModal({ onClose, onAdd, editItem, onEdit }: AddSh
     };
 
     return (
-        <div className="modal" style={{display: 'block'}}>
-            <div className="modal-content">
-                <span className="close" onClick={onClose}>&times;</span>
-                <h2>{isEditing ? 'Edit Show/Movie' : 'Add New Show/Movie'}</h2>
-                <form onSubmit={handleSubmit}>
-                    <div className="tmdb-search-wrapper" ref={dropdownRef}>
-                        <input
-                            type="text"
-                            placeholder="Title — start typing to search TMDB"
-                            value={title}
-                            onChange={(e) => handleSearch(e.target.value)}
-                            autoComplete="off"
-                            required
-                        />
+        <>
+            <style>{modalStyles}</style>
+            <div className="modal" style={{display: 'block'}}>
+                <div className="modal-content">
+                    <span className="close" onClick={onClose}>&times;</span>
+                    <h2>{isEditing ? 'Edit Show/Movie' : 'Add New Show/Movie'}</h2>
+                    <form onSubmit={handleSubmit}>
+                    <div className="form-field">
+                        <label className="field-label">Title</label>
+                        <div className="tmdb-search-wrapper" ref={dropdownRef}>
+                            <input
+                                type="text"
+                                placeholder="Start typing to search TMDB"
+                                value={title}
+                                onChange={(e) => handleSearch(e.target.value)}
+                                autoComplete="off"
+                                required
+                            />
                         {showDropdown && tmdbResults.length > 0 && (
                             <div className="tmdb-dropdown" style={{display: 'block'}}>
                                 {tmdbResults.map((result) => {
@@ -203,60 +233,81 @@ export default function AddShowModal({ onClose, onAdd, editItem, onEdit }: AddSh
                                 </div>
                             </div>
                         )}
-                    </div>
-                    <select value={status} onChange={(e) => setStatus(e.target.value as WatchStatus)}>
-                        <option value="pending">To Watch</option>
-                        <option value="currently-watching">Currently Watching</option>
-                        <option value="watched">Watched</option>
-                        <option value="upcoming">Upcoming</option>
-                    </select>
-                    <input
-                        type="text"
-                        placeholder="Genres (comma separated)"
-                        value={genres}
-                        onChange={(e) => setGenres(e.target.value)}
-                        required
-                    />
-                    <div className="date-input-group">
-                        <div className="date-type-toggle">
-                            <label>
-                                <input type="radio" name="newDateType" value="full" checked={dateType === 'full'} onChange={() => setDateType('full')} />
-                                Full Date
-                            </label>
-                            <label>
-                                <input type="radio" name="newDateType" value="year" checked={dateType === 'year'} onChange={() => setDateType('year')} />
-                                Year Only
-                            </label>
                         </div>
-                        {dateType === 'full' ? (
-                            <input type="date" placeholder="Date" value={date} onChange={(e) => setDate(e.target.value)} />
-                        ) : (
-                            <input type="number" placeholder="Year watched" min="1900" max="2100" value={dateYear} onChange={(e) => setDateYear(e.target.value)} />
-                        )}
                     </div>
-                    <input type="number" placeholder="Release Year (optional)" min="1900" max="2030" value={year} onChange={(e) => setYear(e.target.value)} />
+                    <div className="form-field">
+                        <label className="field-label">Status</label>
+                        <select value={status} onChange={(e) => setStatus(e.target.value as WatchStatus)}>
+                            <option value="pending">To Watch</option>
+                            <option value="currently-watching">Currently Watching</option>
+                            <option value="watched">Watched</option>
+                            <option value="upcoming">Upcoming</option>
+                        </select>
+                    </div>
+                    <div className="form-field">
+                        <label className="field-label">Genres</label>
+                        <input
+                            type="text"
+                            placeholder="Comma separated"
+                            value={genres}
+                            onChange={(e) => setGenres(e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="form-field">
+                        <label className="field-label">Date Watched (optional)</label>
+                        <div className="date-input-group">
+                            <div className="date-type-toggle">
+                                <label>
+                                    <input type="radio" name="newDateType" value="full" checked={dateType === 'full'} onChange={() => setDateType('full')} />
+                                    Full Date
+                                </label>
+                                <label>
+                                    <input type="radio" name="newDateType" value="year" checked={dateType === 'year'} onChange={() => setDateType('year')} />
+                                    Year Only
+                                </label>
+                            </div>
+                            {dateType === 'full' ? (
+                                <input type="date" placeholder="Date" value={date} onChange={(e) => setDate(e.target.value)} />
+                            ) : (
+                                <input type="number" placeholder="Year watched" min="1900" max="2100" value={dateYear} onChange={(e) => setDateYear(e.target.value)} />
+                            )}
+                        </div>
+                    </div>
+                    <div className="form-field">
+                        <label className="field-label">Release Year (optional)</label>
+                        <input type="number" placeholder="e.g. 2024" min="1900" max="2030" value={year} onChange={(e) => setYear(e.target.value)} />
+                    </div>
                     {selectedOverview && (
-                        <div style={{
-                            padding: '10px 12px',
-                            background: 'rgba(195,199,206,0.05)',
-                            border: '1px solid rgba(195,199,206,0.1)',
-                            borderRadius: '8px',
-                            color: 'var(--silver)',
-                            fontSize: '0.82rem',
-                            lineHeight: '1.6',
-                        }}>
-                            <div style={{ color: 'var(--light)', fontSize: '0.72rem', fontWeight: '600', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Description</div>
-                            {selectedOverview}
+                        <div className="form-field">
+                            <label className="field-label">Description</label>
+                            <div style={{
+                                padding: '10px 12px',
+                                background: 'rgba(195,199,206,0.05)',
+                                border: '1px solid rgba(195,199,206,0.1)',
+                                borderRadius: '8px',
+                                color: 'var(--silver)',
+                                fontSize: '0.82rem',
+                                lineHeight: '1.6',
+                            }}>
+                                {selectedOverview}
+                            </div>
                         </div>
                     )}
-                    <input type="text" placeholder="Notes (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
-                    <label>
-                        <input type="checkbox" checked={isMovie} onChange={(e) => setIsMovie(e.target.checked)} />
-                        Movie
-                    </label>
+                    <div className="form-field">
+                        <label className="field-label">Notes (optional)</label>
+                        <input type="text" placeholder="Add your personal notes" value={note} onChange={(e) => setNote(e.target.value)} />
+                    </div>
+                    <div className="form-field">
+                        <label style={{display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer'}}>
+                            <input type="checkbox" checked={isMovie} onChange={(e) => setIsMovie(e.target.checked)} />
+                            <span style={{color: 'var(--light)', fontSize: '0.9rem'}}>Movie (uncheck for TV Show)</span>
+                        </label>
+                    </div>
                     <button type="submit">{isEditing ? 'Update Item' : 'Add to Watchlist'}</button>
                 </form>
             </div>
         </div>
+        </>
     );
 }

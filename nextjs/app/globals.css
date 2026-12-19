@@ -2619,3 +2619,63 @@ button.nav-link.active-nav {
         gap: 8px;
     }
 }
+
+/* Form field styling for modals */
+.form-field {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    display: block;
+    color: var(--light);
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(195,199,206,0.05);
+    border: 1px solid rgba(195,199,206,0.1);
+    border-radius: 8px;
+    color: var(--light);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(195,199,206,0.08);
+}
+
+.form-input::placeholder {
+    color: var(--muted);
+}
+
+.tmdb-search-wrapper {
+    position: relative;
+}
+
+.date-type-toggle {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.date-type-toggle label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--silver);
+    font-size: 0.9rem;
+}
+
+.date-type-toggle input[type="radio"] {
+    cursor: pointer;
+}

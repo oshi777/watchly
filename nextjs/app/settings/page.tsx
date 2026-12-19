@@ -9,6 +9,8 @@ export default function SettingsPage() {
     const [leaderboard, setLeaderboard] = useState('enabled');
     const [syncMode, setSyncMode] = useState('merge');
     const [timezone, setTimezone] = useState('auto');
+    const [dragMode, setDragMode] = useState('arrows');
+    const [leaderboardFilter, setLeaderboardFilter] = useState('watched');
     const [mounted, setMounted] = useState(false);
     const [showResetModal, setShowResetModal] = useState(false);
     const [detectedTz, setDetectedTz] = useState('');
@@ -21,6 +23,8 @@ export default function SettingsPage() {
         setLeaderboard(localStorage.getItem('leaderboardEnabled') !== 'false' ? 'enabled' : 'disabled');
         setSyncMode(localStorage.getItem('syncMode') || 'merge');
         setTimezone(localStorage.getItem('appTimezone') || 'auto');
+        setDragMode(localStorage.getItem('dragMode') || 'arrows');
+        setLeaderboardFilter(localStorage.getItem('leaderboardFilter') || 'watched');
         setDetectedTz(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown');
         setMounted(true);
     }, []);
@@ -61,6 +65,16 @@ export default function SettingsPage() {
         localStorage.setItem('appTimezone', val);
     };
 
+    const changeDragMode = (val: string) => {
+        setDragMode(val);
+        localStorage.setItem('dragMode', val);
+    };
+
+    const changeLeaderboardFilter = (val: string) => {
+        setLeaderboardFilter(val);
+        localStorage.setItem('leaderboardFilter', val);
+    };
+
     const resetToDefaults = () => {
         changeTheme('dark');
         changePosterMode('cover');
@@ -69,6 +83,8 @@ export default function SettingsPage() {
         changeLeaderboard('enabled');
         changeSyncMode('merge');
         changeTimezone('auto');
+        changeDragMode('arrows');
+        changeLeaderboardFilter('watched');
         setShowResetModal(false);
     };
 
@@ -363,6 +379,54 @@ export default function SettingsPage() {
                         </div>
                     </div>
 
+                    {/* Drag Mode */}
+                    <div className="settings-card">
+                        <div className="settings-card-header">
+                            <h3>Drag Mode</h3>
+                            <p>Choose how to reorder items in your watchlist and leaderboard</p>
+                        </div>
+                        <div className="display-options">
+                            <label className={`display-option ${dragMode === 'arrows' ? 'selected' : ''}`}>
+                                <input type="radio" name="dragMode" value="arrows" checked={dragMode === 'arrows'} onChange={() => changeDragMode('arrows')} />
+                                <div className="option-label">
+                                    <span className="option-name">Arrow Buttons (Default)</span>
+                                    <span className="option-desc">Use ▲ ▼ buttons to move items up and down in your lists</span>
+                                </div>
+                            </label>
+                            <label className={`display-option ${dragMode === 'hold' ? 'selected' : ''}`}>
+                                <input type="radio" name="dragMode" value="hold" checked={dragMode === 'hold'} onChange={() => changeDragMode('hold')} />
+                                <div className="option-label">
+                                    <span className="option-name">Hold to Drag</span>
+                                    <span className="option-desc">Hold anywhere on a card for 1 second to drag and drop it to a new position</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    {/* Leaderboard Filter */}
+                    <div className="settings-card">
+                        <div className="settings-card-header">
+                            <h3>Leaderboard Available Shows</h3>
+                            <p>Choose which shows appear in the "Available Shows" section when ranking</p>
+                        </div>
+                        <div className="display-options">
+                            <label className={`display-option ${leaderboardFilter === 'watched' ? 'selected' : ''}`}>
+                                <input type="radio" name="leaderboardFilter" value="watched" checked={leaderboardFilter === 'watched'} onChange={() => changeLeaderboardFilter('watched')} />
+                                <div className="option-label">
+                                    <span className="option-name">Watched Only (Default)</span>
+                                    <span className="option-desc">Only show items marked as "Watched" in the available shows list</span>
+                                </div>
+                            </label>
+                            <label className={`display-option ${leaderboardFilter === 'all' ? 'selected' : ''}`}>
+                                <input type="radio" name="leaderboardFilter" value="all" checked={leaderboardFilter === 'all'} onChange={() => changeLeaderboardFilter('all')} />
+                                <div className="option-label">
+                                    <span className="option-name">All Shows</span>
+                                    <span className="option-desc">Show all items from your watchlist regardless of status</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
                 </div>
             </main>
 
@@ -382,6 +446,8 @@ export default function SettingsPage() {
                                 <li>Backup Sync Mode: Merge Mode</li>
                                 <li>List Grouping: With Section Headers</li>
                                 <li>Poster Display: Crop to Fill</li>
+                                <li>Drag Mode: Arrow Buttons</li>
+                                <li>Leaderboard Filter: Watched Only</li>
                             </ul>
                             <p style={{color: 'var(--silver)', fontSize: '0.9rem'}}>Netflix, Prime, and Light themes will be reset to Dark.</p>
                         </div>

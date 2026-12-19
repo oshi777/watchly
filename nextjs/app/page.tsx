@@ -39,6 +39,7 @@ export default function HomePage() {
             rankings: rankingsWithNames,
             leaderboardRankings: JSON.parse(localStorage.getItem('rankings') || '[]'),
             quickAccess: JSON.parse(localStorage.getItem('quickAccess') || '[]'),
+            quickAccessMinimized: localStorage.getItem('quickAccessMinimized') === 'true',
             settings: {
                 theme: localStorage.getItem('theme') || 'dark',
                 posterDisplayMode: localStorage.getItem('posterDisplayMode') || 'cover',
@@ -47,6 +48,8 @@ export default function HomePage() {
                 leaderboardEnabled: localStorage.getItem('leaderboardEnabled') || 'true',
                 syncMode: localStorage.getItem('syncMode') || 'merge',
                 appTimezone: localStorage.getItem('appTimezone') || 'auto',
+                dragMode: localStorage.getItem('dragMode') || 'arrows',
+                leaderboardFilter: localStorage.getItem('leaderboardFilter') || 'watched',
             },
             timestamp: new Date().toISOString()
         };
@@ -108,6 +111,11 @@ export default function HomePage() {
                     localStorage.setItem('quickAccess', JSON.stringify(qa));
                 }
 
+                // 4b. Restore quickAccessMinimized
+                if (d.quickAccessMinimized !== undefined) {
+                    localStorage.setItem('quickAccessMinimized', String(d.quickAccessMinimized));
+                }
+
                 // 5. Restore settings if present
                 if (d.settings) {
                     const s = d.settings;
@@ -118,6 +126,8 @@ export default function HomePage() {
                     if (s.leaderboardEnabled !== undefined) localStorage.setItem('leaderboardEnabled', String(s.leaderboardEnabled));
                     if (s.syncMode) localStorage.setItem('syncMode', s.syncMode);
                     if (s.appTimezone) localStorage.setItem('appTimezone', s.appTimezone);
+                    if (s.dragMode) localStorage.setItem('dragMode', s.dragMode);
+                    if (s.leaderboardFilter) localStorage.setItem('leaderboardFilter', s.leaderboardFilter);
                 }
 
                 // 6. Hand off watchlist items to hook — it writes watchlistData, sets justImported, syncs to cloud, reloads

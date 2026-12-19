@@ -25,6 +25,7 @@ export default function QuickAccess({ items, onItemClick }: QuickAccessProps) {
     const [mounted, setMounted] = useState(false);
     const [showManageModal, setShowManageModal] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [isMinimized, setIsMinimized] = useState(false);
     const { user, isAuthenticated } = useAuth();
 
     useEffect(() => {
@@ -33,6 +34,8 @@ export default function QuickAccess({ items, onItemClick }: QuickAccessProps) {
             if (saved) {
                 setQuickAccess(JSON.parse(saved));
             }
+            const minimized = localStorage.getItem('quickAccessMinimized') === 'true';
+            setIsMinimized(minimized);
         } catch (e) {
             // ignore
         }
@@ -53,6 +56,17 @@ export default function QuickAccess({ items, onItemClick }: QuickAccessProps) {
             return updated;
         });
     }, [mounted, items]);
+
+    const toggleMinimize = () => {
+        const newMinimized = !isMinimized;
+        setIsMinimized(newMinimized);
+        localStorage.setItem('quickAccessMinimized', String(newMinimized));
+        // Sync to cloud
+        if (isAuthenticated && user) {
+            const watchlist = JSON.parse(localStorage.getItem('watchlistData') || '[]');
+            syncWatchlistToCloud(user.id, watchlist).catch(() => {});
+        }
+    };
 
     const saveQuickAccess = (qa: QuickAccessEntry[]) => {
         localStorage.setItem('quickAccess', JSON.stringify(qa));
@@ -104,13 +118,22 @@ export default function QuickAccess({ items, onItemClick }: QuickAccessProps) {
                     <p className="section-subtitle">Pin shows and movies for quick access</p>
                     <button
                         className="add-btn"
-                        style={{marginLeft: 'auto'}}
+                        style={{marginLeft: 'auto', marginRight: '8px'}}
                         onClick={() => setShowManageModal(true)}
                     >
                         + Add from List
                     </button>
+                    <button
+                        className="add-btn"
+                        onClick={toggleMinimize}
+                        title={isMinimized ? 'Expand Quick Access' : 'Minimize Quick Access'}
+                    >
+                        {isMinimized ? '▼' : '▲'}
+                    </button>
                 </div>
-                {quickAccessItems.length > 0 ? (
+                {!isMinimized && (
+                    <>
+                        {quickAccessItems.length > 0 ? (
                     <div className="currently-watching-grid">
                         {quickAccessItems.map((item) => {
                             const statusClass = item.status === 'watched' ? 'watched' :
@@ -158,6 +181,8 @@ export default function QuickAccess({ items, onItemClick }: QuickAccessProps) {
                             </button>
                         </div>
                     </div>
+                )}
+                    </>
                 )}
             </div>
 

@@ -77,6 +77,7 @@ export async function syncWatchlistToCloud(userId: string, watchlist: any[]) {
         watchlistRankings: JSON.parse(localStorage.getItem('watchlistRankings') || '[]'),
         rankings: JSON.parse(localStorage.getItem('rankings') || '[]'),
         quickAccess: JSON.parse(localStorage.getItem('quickAccess') || '[]'),
+        quickAccessMinimized: localStorage.getItem('quickAccessMinimized') === 'true',
         settings: {
             theme: localStorage.getItem('theme') || 'dark',
             posterDisplayMode: localStorage.getItem('posterDisplayMode') || 'cover',
@@ -85,6 +86,8 @@ export async function syncWatchlistToCloud(userId: string, watchlist: any[]) {
             leaderboardEnabled: localStorage.getItem('leaderboardEnabled') || 'true',
             syncMode: localStorage.getItem('syncMode') || 'merge',
             appTimezone: localStorage.getItem('appTimezone') || 'auto',
+            dragMode: localStorage.getItem('dragMode') || 'arrows',
+            leaderboardFilter: localStorage.getItem('leaderboardFilter') || 'watched',
         },
     };
 
@@ -124,13 +127,14 @@ export async function getWatchlistFromCloud(userId: string) {
     const raw = data.data;
     if (Array.isArray(raw)) {
         // Old format — just watchlist array
-        return { watchlistData: raw, watchlistRankings: [], rankings: [], quickAccess: [] };
+        return { watchlistData: raw, watchlistRankings: [], rankings: [], quickAccess: [], quickAccessMinimized: false };
     }
     return raw as {
         watchlistData: any[];
         watchlistRankings: string[];
         rankings: string[];
         quickAccess: any[];
+        quickAccessMinimized?: boolean;
         settings?: {
             theme?: string;
             posterDisplayMode?: string;
@@ -139,6 +143,8 @@ export async function getWatchlistFromCloud(userId: string) {
             leaderboardEnabled?: string;
             syncMode?: string;
             appTimezone?: string;
+            dragMode?: string;
+            leaderboardFilter?: string;
         };
     };
 }
